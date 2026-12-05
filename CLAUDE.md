@@ -34,8 +34,9 @@ Check commands for briefs in this repo: `pnpm verify` (affected tests only, pref
 
 Cloud sessions (claude.ai/code) do not have the `opencode-worker` server, and their network policy
 blocks opencode.ai. In that case, keep the work small: read narrowly, make focused changes and say
-in the reply that OpenCode was not available. For a big coding job, suggest running it from the
-home server or laptop where `opencode-worker` is installed.
+in the reply that OpenCode was not available. For a bigger coding job, run it on Steve's laptop or
+home server where `opencode-worker` is installed (from a project thread: start a Remote Control
+session there) instead of doing it in the cloud.
 
 ## Keep the fork near upstream
 
