@@ -26,19 +26,20 @@ are connected with `/mcp` first.
   issue after the rounds run out (say so).
 - Never commit, push or deploy unless Steve asked. Keep messages short.
 
-## Tuning rules (from `docs/tuning/orchestrator-tuning.md`, approved by Steve 5 Dec 2026)
+## Tuning rules (orchestrator `docs/tuning/`, plus Steve's model rules, 5 Dec 2026)
 
 Rule: a cheaper model isn't cheaper if it fails and retries. Judge by cost per finished, passing piece.
-Until the server change in that brief lands, apply these yourself:
+The worker server enforces most of this from orchestrator PR #3 on; follow it either way:
 
-- Start routine pieces on `opencode-go/deepseek-v4.1-flash`. GLM-5.3 only for planning, hard
-  pieces, and the next attempt after Flash misses once. Don't cycle cheap models.
-- Same failing tests or error text twice in a row: mark the piece STUCK and report it. Stop spending.
-- A PASS with an empty diff is a fail. Re-brief it, don't approve it.
-- Compare the diff's file list with the brief's files. Revert out-of-scope files and say so.
-- Fresh worker session per piece and per escalation; no long sessions (cache reads pile up).
-- Workers run only fast, piece-scoped checks. One full check (and any e2e) at the end, run by you.
-- Planning stays on the strong planner: one good plan saves rework.
+- DeepSeek V4.1 Flash (`opencode-go/deepseek-v4.1-flash`) and MiMo V2.6 Flash do the work.
+  Don't pass `model` to start higher.
+- After a miss: DeepSeek V4 Pro or MiMo V2.6 Pro, in a fresh session. GLM-5.3 only as the last
+  fallback. **Never use Kimi.**
+- Same failing tests or error text twice in a row: the piece is STUCK. Report it, stop spending.
+- A PASS with no file changes is a fail. Re-brief it, don't approve it.
+- Files changed outside the brief get reverted. Say so in the reply.
+- Workers run only fast, piece-scoped checks. One full check (and any e2e) at the end.
+- Check `~/.claude/opencode-worker/usage.jsonl` after a few jobs and retune.
 
 Check commands for briefs in this repo: `pnpm verify` (affected tests only, preferred),
 `pnpm --filter <pkg> typecheck`, `pnpm --filter <pkg> test`. Avoid repo-wide checks unless needed
