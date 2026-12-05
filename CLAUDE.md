@@ -6,22 +6,29 @@ Claude's usage (Claude Pro) is the scarce resource here. Claude plans, writes br
 Cheap OpenCode Go models do the coding through the `opencode-worker` MCP server from
 `Metcalfe-AI/opencode-go-orchestrator`.
 
-## Default: hand coding to OpenCode Go
+## Default: follow the orchestrator
 
-When the `opencode-worker` tools are available (check with `/mcp`):
+For any coding task, follow `orchestrate.md` from `Metcalfe-AI/opencode-go-orchestrator`
+(installed as the `/orchestrate` and `/ultra` slash commands). Check the `opencode-worker` tools
+are connected with `/mcp` first.
 
-- Whole feature with a clear check command: use `ultra_run` (or `/ultra`). Read only its summary.
-- Anything you want to review piece by piece: use `/orchestrate`, which runs
-  `plan_task` → `delegate_task` → `review_changes` → `send_fixes` (max 3 rounds).
-- Pass the repo's absolute path as `directory`. Pass `paths` to `review_changes` so you read only
-  the diff that matters.
-- Read `~/.claude/opencode-worker/lessons.md` before delegating and add one line after each job.
-- Do not explore the codebase or write code yourself. Exceptions: a one-line fix, or a worker
-  that has failed 3 correction rounds.
-- Workers run with auto-approve, so work on a branch.
+- Whole feature with a clear check command, or Steve says "ultra": use `/ultra` (`ultra_run`).
+  Start it, wait with `ultra_status`, report the summary. Don't read files or diffs unless a piece failed.
+- Otherwise use `/orchestrate`: plan (`plan_task`, or write the brief yourself for small changes)
+  → `delegate_task` → review the SELF-CHECK, `review_changes` with `paths` only when needed
+  → `send_fixes` with a numbered list. Max 3 correction rounds per piece.
+- Sensitive work (schema/migrations, auth, payments, production config, big refactor): show Steve
+  the plan and wait for his OK before delegating.
+- Read `~/.claude/opencode-worker/lessons.md` before delegating; append one line after each job
+  (date | task type | model | rounds | outcome | lesson).
+- Pass the repo's absolute path as `directory` to every tool. Work on a branch: workers auto-approve.
+- Do not explore the codebase or write code yourself. Exceptions: a one-line fix, or the last small
+  issue after 3 failed rounds (say so).
+- Never commit, push or deploy unless Steve asked. Keep messages short.
 
-Good check commands for briefs in this repo: `pnpm typecheck`, `pnpm test:run`
-(or a single package: `pnpm --filter <pkg> test`), `pnpm build`.
+Check commands for briefs in this repo: `pnpm verify` (affected tests only, preferred),
+`pnpm --filter <pkg> typecheck`, `pnpm --filter <pkg> test`. Avoid repo-wide checks unless needed
+(see AGENTS.md section 7). Tell workers to follow AGENTS.md and to add no new errors over baseline.
 
 ## When the tools are not available
 
